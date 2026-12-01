@@ -1,0 +1,493 @@
+<title>AlphaOpen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+  /* Layout: control-panel. Left-aligned spec sheet, monospace data rows, one amber signal color. */
+  :root {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --raised: #f0eeea;
+    --fg: #16181d;
+    --muted: #61646e;
+    --faint: #8d909a;
+    --line: #dddcd6;
+    --accent: #b86b00;
+    --accent-soft: rgba(184, 107, 0, 0.1);
+    --ok: #2f6b4f;
+    --pending: #8a6d1f;
+
+    --sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #101319;
+      --surface: #171b23;
+      --raised: #1e232d;
+      --fg: #e9e8e3;
+      --muted: #9a9ea9;
+      --faint: #6a6e79;
+      --line: #272c36;
+      --accent: #f0a429;
+      --accent-soft: rgba(240, 164, 41, 0.12);
+      --ok: #5fb089;
+      --pending: #d4ab4e;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #101319;
+    --surface: #171b23;
+    --raised: #1e232d;
+    --fg: #e9e8e3;
+    --muted: #9a9ea9;
+    --faint: #6a6e79;
+    --line: #272c36;
+    --accent: #f0a429;
+    --accent-soft: rgba(240, 164, 41, 0.12);
+    --ok: #5fb089;
+    --pending: #d4ab4e;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  * { box-sizing: border-box; }
+
+  .wrap {
+    max-width: 68rem;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  /* ---------- hero ---------- */
+  .hero {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+    padding-top: calc(env(safe-area-inset-top, 0px) + 3.5rem);
+    padding-bottom: 3.5rem;
+  }
+  .brandline {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+    margin-bottom: 2.75rem;
+  }
+  .brand {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    letter-spacing: 0.01em;
+  }
+  .brand .dot { color: var(--accent); }
+  .status-pill {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    border-radius: 2px;
+    padding: 0.2rem 0.55rem;
+  }
+  h1 {
+    font-size: clamp(2.1rem, 6vw, 3.6rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+    margin: 0 0 1.25rem;
+    max-width: 19ch;
+    text-wrap: balance;
+  }
+  .lede {
+    font-size: clamp(1.0625rem, 2.2vw, 1.1875rem);
+    color: var(--muted);
+    max-width: 56ch;
+    margin: 0 0 2.5rem;
+  }
+  .lede strong { color: var(--fg); font-weight: 600; }
+
+  /* ---------- readout strip ---------- */
+  .readout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .readout div {
+    background: var(--surface);
+    padding: 0.95rem 1.05rem;
+  }
+  .readout dt {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-bottom: 0.3rem;
+  }
+  .readout dd {
+    font-family: var(--mono);
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    margin: 0;
+  }
+
+  /* ---------- sections ---------- */
+  section { padding-block: 4.25rem; }
+  section + section { border-top: 1px solid var(--line); }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 1.1rem;
+  }
+  h2 {
+    font-size: clamp(1.5rem, 3.4vw, 2rem);
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+    font-weight: 600;
+    margin: 0 0 1.1rem;
+    max-width: 24ch;
+    text-wrap: balance;
+  }
+  .body-copy {
+    color: var(--muted);
+    max-width: 60ch;
+    margin: 0 0 1rem;
+  }
+  .body-copy:last-child { margin-bottom: 0; }
+  .body-copy strong { color: var(--fg); font-weight: 600; }
+
+  /* ---------- guarantee rows ---------- */
+  .specs {
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .spec {
+    display: grid;
+    grid-template-columns: 11.5rem 1fr;
+    gap: 0 2rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--line);
+    align-items: start;
+  }
+  .spec-key {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--faint);
+    padding-top: 0.2rem;
+    min-width: 0;
+  }
+  .spec-body { min-width: 0; }
+  .spec-body h3 {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    margin: 0 0 0.4rem;
+    letter-spacing: -0.005em;
+  }
+  .spec-body p {
+    margin: 0;
+    color: var(--muted);
+    max-width: 58ch;
+    font-size: 0.9375rem;
+  }
+  @media (max-width: 640px) {
+    .spec { grid-template-columns: 1fr; gap: 0.55rem; }
+    .spec-key { padding-top: 0; }
+  }
+
+  /* ---------- build status ---------- */
+  .status-list {
+    margin-top: 2.25rem;
+    display: grid;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .status-row {
+    background: var(--surface);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.9rem 1.1rem;
+  }
+  .status-row span:first-child { min-width: 0; font-size: 0.9375rem; }
+  .tag {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding: 0.2rem 0.5rem;
+    border-radius: 2px;
+    border: 1px solid currentColor;
+  }
+  .tag.built { color: var(--ok); }
+  .tag.wip { color: var(--pending); }
+
+  /* ---------- contact ---------- */
+  .contact-card {
+    margin-top: 2rem;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem 1.25rem;
+  }
+  .email {
+    font-family: var(--mono);
+    font-size: 1.0625rem;
+    user-select: all;
+    word-break: break-all;
+    min-width: 0;
+  }
+  button {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--fg);
+    color: var(--bg);
+    border: 0;
+    border-radius: 2px;
+    padding: 0.6rem 1.1rem;
+    cursor: pointer;
+  }
+  button:hover { background: var(--accent); color: #fff; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding-block: 2.5rem 3rem;
+  }
+  .disclaimer {
+    font-size: 0.8125rem;
+    color: var(--faint);
+    max-width: 68ch;
+    margin: 0 0 0.75rem;
+  }
+  .colophon {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--faint);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brandline">
+      <span class="brand">ALPHAOPEN<span class="dot">.</span></span>
+      <span class="status-pill">In development</span>
+    </div>
+
+    <h1>Execution infrastructure for automated futures trading.</h1>
+
+    <p class="lede">
+      Most automated trading doesn't fail because the idea was wrong. It fails because
+      the machine was asleep, the process crashed overnight, two instances fired the same
+      signal, or a stop never made it to the exchange. <strong>AlphaOpen is the layer that
+      makes sure none of that happens.</strong>
+    </p>
+
+    <dl class="readout">
+      <div>
+        <dt>Instrument</dt>
+        <dd>NQ · CME Globex</dd>
+      </div>
+      <div>
+        <dt>Session</dt>
+        <dd>09:30–16:00 ET</dd>
+      </div>
+      <div>
+        <dt>Tick</dt>
+        <dd>0.25 pt · $5.00</dd>
+      </div>
+      <div>
+        <dt>Broker</dt>
+        <dd>TopstepX / ProjectX</dd>
+      </div>
+    </dl>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">The problem</p>
+    <h2>Your strategy runs for eight hours without you watching it.</h2>
+    <p class="body-copy">
+      A trading rule is a few lines of logic. Running that rule reliably, every session,
+      on a machine you aren't sitting at, is the hard part — and it's the part that
+      quietly costs money.
+    </p>
+    <p class="body-copy">
+      A laptop sleeps at 3am and the 09:00 arm never fires. A process dies mid-session and
+      leaves a resting order nobody cancels. You arm from a second machine and both of
+      them send the entry. <strong>None of these are strategy problems. All of them show up
+      as losses.</strong>
+    </p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">What it guarantees</p>
+    <h2>Four things that have to be true before a bot is worth running.</h2>
+
+    <div class="specs">
+      <div class="spec">
+        <div class="spec-key">Scheduled arm</div>
+        <div class="spec-body">
+          <h3>It arms itself, on the days it should</h3>
+          <p>
+            Strategies arm on a schedule, on eligible weekdays only, validated against the
+            broker's live tradable-account list. A non-practice account requires typed
+            confirmation before it can be armed at all.
+          </p>
+        </div>
+      </div>
+
+      <div class="spec">
+        <div class="spec-key">Single fire</div>
+        <div class="spec-body">
+          <h3>Two machines can't send the same trade</h3>
+          <p>
+            Before any entry, the account is checked for open positions and working orders.
+            If anything is already there, the order is refused. Tested with two live
+            processes sharing one account across nineteen poll timings — one entry, every time.
+          </p>
+        </div>
+      </div>
+
+      <div class="spec">
+        <div class="spec-key">Crash recovery</div>
+        <div class="spec-body">
+          <h3>A restart doesn't lose the session</h3>
+          <p>
+            Armed state is written to disk the moment you arm, so a crash and relaunch
+            resumes where it left off instead of asking a question at 3am. A PID lock stops
+            a relaunched process from spawning a second copy alongside an orphan.
+          </p>
+        </div>
+      </div>
+
+      <div class="spec">
+        <div class="spec-key">Fail loud</div>
+        <div class="spec-body">
+          <h3>Silence is never the failure mode</h3>
+          <p>
+            A separate watchdog process checks that the session actually started and emails
+            you if it didn't. Anything ambiguous — an exit it can't reconcile, an account it
+            can't verify — alerts rather than guessing.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Where it stands</p>
+    <h2>Built in the open, and honest about what isn't done.</h2>
+    <p class="body-copy">
+      AlphaOpen is not accepting customers yet. The execution layer is working and tested.
+      The rest is in progress.
+    </p>
+
+    <div class="status-list">
+      <div class="status-row"><span>Scheduled auto-arm with persisted state</span><span class="tag built">Built</span></div>
+      <div class="status-row"><span>Cross-machine duplicate-order guard</span><span class="tag built">Built</span></div>
+      <div class="status-row"><span>Crash resilience and orphan protection</span><span class="tag built">Built</span></div>
+      <div class="status-row"><span>Watchdog alerting on missed or failed sessions</span><span class="tag built">Built</span></div>
+      <div class="status-row"><span>Backtest and validation harness</span><span class="tag built">Built</span></div>
+      <div class="status-row"><span>Broker-agnostic connection layer</span><span class="tag wip">In progress</span></div>
+      <div class="status-row"><span>Strategy library</span><span class="tag wip">In research</span></div>
+      <div class="status-row"><span>Live track record</span><span class="tag wip">Not yet</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Get in touch</p>
+    <h2>Want to follow along, or talk about it?</h2>
+    <p class="body-copy">
+      Early access goes out when there's something worth running. If you trade futures
+      systematically and have opinions about what breaks, I'd like to hear them.
+    </p>
+
+    <div class="contact-card">
+      <span class="email" id="addr">hello@alphaopen.io</span>
+      <button id="copy" type="button">Copy address</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="disclaimer">
+      AlphaOpen is trading software, not investment advice. It does not predict markets and
+      makes no representation about profitability. Futures trading involves substantial risk
+      of loss and is not suitable for every investor. Past performance of any strategy is not
+      indicative of future results.
+    </p>
+    <p class="colophon">AlphaOpen · San Diego, CA</p>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('copy');
+    var addr = document.getElementById('addr');
+    if (!btn || !addr) return;
+    btn.addEventListener('click', function () {
+      var text = addr.textContent.trim();
+      var done = function () {
+        var original = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = original; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, select);
+      } else {
+        select();
+      }
+      function select() {
+        var range = document.createRange();
+        range.selectNodeContents(addr);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        btn.textContent = 'Select & copy';
+        setTimeout(function () { btn.textContent = 'Copy address'; }, 2200);
+      }
+    });
+  })();
+</script>
